@@ -44,6 +44,82 @@ export const validateField = (type, value) => {
   return '';
 };
 
+// ── Date comparison helpers ────────────────────────────────────────────────
+// Dates are stored as free-form strings ("Jun 2020", "2020", "2020-06", ...).
+// They MUST NOT be compared with < / > : that is an alphabetical comparison,
+// so "Jan 2021" < "Jun 2020" is true even though January 2021 is later.
+// Instead each date is converted to an absolute month index (year*12+month-1)
+// and compared numerically.
+
+const MONTH_LOOKUP = {
+  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+  apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+  aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+  oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+};
+
+const PRESENT_RE = /^(present|current|currently|now|ongoing|till date|to date|today)$/i;
+
+/** True when an end-date string means "still ongoing". */
+export const isPresentDate = (v) => PRESENT_RE.test(String(v || '').trim());
+
+/**
+ * Parse a date string into the earliest and latest absolute month it could
+ * refer to: { min, max }. A year with no month spans Jan..Dec of that year.
+ * Returns null when the string is empty or in a format we cannot interpret
+ * (e.g. "Q1 2024") — callers must then skip the ordering check rather than
+ * guess.
+ */
+export const parseDateRange = (raw) => {
+  if (raw === null || raw === undefined) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+
+  const monthIndex = (year, month) => year * 12 + (month - 1);
+  const exact = (year, month) => {
+    if (!(month >= 1 && month <= 12)) return null;
+    const i = monthIndex(year, month);
+    return { min: i, max: i };
+  };
+
+  let m;
+  // "Jun 2020", "June 2020", "Jun, 2020", "Jun. 2020", "Sept 2020"
+  m = s.match(/^([A-Za-z]{3,9})\.?[,\s]+(\d{4})$/);
+  if (m) {
+    const mon = MONTH_LOOKUP[m[1].toLowerCase()];
+    return mon ? exact(parseInt(m[2], 10), mon) : null;
+  }
+  // "2020-06", "2020-6", "2020/06"
+  m = s.match(/^(\d{4})[-/](\d{1,2})$/);
+  if (m) return exact(parseInt(m[1], 10), parseInt(m[2], 10));
+  // "06/2020", "6-2020"
+  m = s.match(/^(\d{1,2})[-/](\d{4})$/);
+  if (m) return exact(parseInt(m[2], 10), parseInt(m[1], 10));
+  // "2020" (year only)
+  m = s.match(/^(\d{4})$/);
+  if (m) {
+    const y = parseInt(m[1], 10);
+    return { min: monthIndex(y, 1), max: monthIndex(y, 12) };
+  }
+  return null;
+};
+
+/**
+ * True ONLY when the end date is definitely earlier than the start date.
+ * - Same month is valid (end == start).
+ * - Year-only values are compared leniently (a year-only end counts as the
+ *   end of that year, a year-only start as the start of that year), so a
+ *   valid range is never flagged.
+ * - 'Present' / empty / unparseable values never produce an error.
+ */
+export const isEndBeforeStart = (startRaw, endRaw) => {
+  if (isPresentDate(endRaw)) return false;
+  const start = parseDateRange(startRaw);
+  const end = parseDateRange(endRaw);
+  if (!start || !end) return false;
+  return end.max < start.min;
+};
+
 /**
  * Validate every relevant field on a resume object. Returns:
  *   { errors: { path: message }, hasErrors: boolean }
@@ -75,12 +151,12 @@ export const validateResume = (resume) => {
   (resume.experience || []).forEach((exp, i) => {
     const start = (exp.startDate || '').trim();
     const end = (exp.endDate || '').trim();
-    const isPresent = end.toLowerCase() === 'present';
+    const isPresent = isPresentDate(end);
     if (!start && (end || isPresent)) {
       errors[`experience.${i}.startDate`] = 'Start date is required.';
     }
-    if (start && end && !isPresent) {
-      if (end < start) errors[`experience.${i}.endDate`] = 'End date cannot be before the start date.';
+    if (start && end && !isPresent && isEndBeforeStart(start, end)) {
+      errors[`experience.${i}.endDate`] = 'End date cannot be before the start date.';
     }
   });
 
@@ -88,11 +164,11 @@ export const validateResume = (resume) => {
   (resume.education || []).forEach((edu, i) => {
     const start = (edu.startDate || '').trim();
     const end = (edu.endDate || '').trim();
-    const isPresent = end.toLowerCase() === 'present';
+    const isPresent = isPresentDate(end);
     if (!start && (end || isPresent)) {
       errors[`education.${i}.startDate`] = 'Start date is required.';
     }
-    if (start && end && !isPresent && end < start) {
+    if (start && end && !isPresent && isEndBeforeStart(start, end)) {
       errors[`education.${i}.endDate`] = 'End date cannot be before the start date.';
     }
   });
