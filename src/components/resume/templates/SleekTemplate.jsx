@@ -5,6 +5,7 @@ import {
   educationTitle,
   hasCustomContent,
   labelOf,
+  ContactLink,
 } from './shared.jsx';
 
 const SH = ({children}) => <h2 className="inline-block bg-gray-50 text-gray-700 rounded-md px-3 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] mb-2 mt-3 break-after-avoid break-words max-w-full">{children}</h2>;
@@ -69,9 +70,10 @@ export const SleekTemplate = ({ data }) => {
             {personalInfo.email&&<span className="text-[10px] bg-gray-50 text-gray-600 rounded-full px-2.5 py-0.5 break-all">{personalInfo.email}</span>}
             {personalInfo.phone&&<span className="text-[10px] bg-gray-50 text-gray-600 rounded-full px-2.5 py-0.5 break-words">{personalInfo.phone}</span>}
             {personalInfo.location&&<span className="text-[10px] bg-gray-50 text-gray-600 rounded-full px-2.5 py-0.5 break-words">{personalInfo.location}</span>}
-            {personalInfo.linkedin&&<span className="text-[10px] bg-gray-50 text-gray-600 rounded-full px-2.5 py-0.5 break-all">{personalInfo.linkedin}</span>}
-            {personalInfo.github&&<span className="text-[10px] bg-gray-50 text-gray-600 rounded-full px-2.5 py-0.5 break-all">{personalInfo.github}</span>}
-            {personalInfo.portfolio&&<span className="text-[10px] bg-gray-50 text-gray-600 rounded-full px-2.5 py-0.5 break-all">{personalInfo.portfolio}</span>}
+            {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
+            {personalInfo.github&&<ContactLink url={personalInfo.github} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
+            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
+            {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
           </div>
         </div>
       )}

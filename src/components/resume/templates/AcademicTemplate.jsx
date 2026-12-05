@@ -1,3 +1,5 @@
+import { ContactLink } from './shared.jsx';
+
 /* AcademicTemplate.jsx — monochrome US Letter academic CV.
  *
  * US Letter sheet (see utils/pageLayout.js PAGE_SIZES.academic), 0.35in
@@ -538,13 +540,18 @@ const renderSectionBody = (section, data) => {
 /* Header: name and job title on the same line, contact information below. */
 const Header = ({ personalInfo }) => {
   const personal = personalInfo || {};
+  // Contact items as React nodes: email / phone / location stay plain
+  // text; URL fields render through ContactLink so they share the exact
+  // same display style as every other template (stripped scheme, blue,
+  // no underline, clickable <a> → PDF hyperlink annotation).
   const contact = [
-    personal.email,
-    personal.phone,
-    personal.location,
-    personal.linkedin,
-    personal.github,
-    personal.portfolio,
+    personal.email     ? <span>{personal.email}</span> : null,
+    personal.phone     ? <span>{personal.phone}</span> : null,
+    personal.location  ? <span>{personal.location}</span> : null,
+    personal.linkedin  ? <ContactLink url={personal.linkedin} tone="light" /> : null,
+    personal.github    ? <ContactLink url={personal.github} tone="light" /> : null,
+    personal.portfolio ? <ContactLink url={personal.portfolio} tone="light" /> : null,
+    personal.leetcode  ? <ContactLink url={personal.leetcode} tone="light" /> : null,
   ].filter(Boolean);
 
   const half = Math.ceil(contact.length / 2);

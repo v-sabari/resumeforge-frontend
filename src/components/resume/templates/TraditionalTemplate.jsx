@@ -5,6 +5,7 @@ import {
   educationTitle,
   hasCustomContent,
   labelOf,
+  ContactLink,
 } from './shared.jsx';
 
 const MainHead = ({ children }) => <h3 className="text-[12.5px] font-bold uppercase tracking-wide border-b border-gray-700 pb-0.5 mb-1.5 break-after-avoid break-words">{children}</h3>;
@@ -86,9 +87,10 @@ export const TraditionalTemplate = ({ data }) => {
                 {personalInfo.email&&<div className="break-all">{personalInfo.email}</div>}
                 {personalInfo.phone&&<div className="break-words">{personalInfo.phone}</div>}
                 {personalInfo.location&&<div className="break-words">{personalInfo.location}</div>}
-                {personalInfo.linkedin&&<div className="break-all">{personalInfo.linkedin}</div>}
-                {personalInfo.github&&<div className="break-all">{personalInfo.github}</div>}
-                {personalInfo.portfolio&&<div className="break-all">{personalInfo.portfolio}</div>}
+                {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="break-all" tone="light" />}
+                {personalInfo.github&&<ContactLink url={personalInfo.github} className="break-all" tone="light" />}
+                {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="light" />}
+                {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="break-all" tone="light" />}
               </div>
             </div>
           )}

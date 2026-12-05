@@ -19,12 +19,43 @@
  * never render obviously-wrong contact details. The editor's ValidatedInput
  * still shows the inline "fix this" error to guide the user.
  */
-import { normalizeUrl, isValidEmail, isValidPhone, isValidUrl } from './resumeValidation.js';
+import {
+  normalizeUrl,
+  normalizeLeetcode,
+  isValidEmail,
+  isValidPhone,
+  isValidUrl,
+} from './resumeValidation.js';
+import { formatPhoneDisplay, isValidPhoneForCountry } from './phone.js';
 
 const cleanUrl = (v) => (v ? normalizeUrl(v) : '');
 const cleanEmail = (v) => (v && isValidEmail(v) ? v : '');
 const cleanPhone = (v) => (v && isValidPhone(v) ? v : '');
 const cleanUrlField = (v) => (v && isValidUrl(v) ? cleanUrl(v) : '');
+
+/* LeetCode: the editor accepts either a full URL or a bare username.
+ * Normalise to the canonical https://leetcode.com/u/<username> URL and
+ * suppress only if it still isn't a valid URL after normalisation, so a
+ * user typing just 'v-sabari' sees it render in the preview instantly. */
+const cleanLeetcode = (v) => {
+  if (!v) return '';
+  const norm = normalizeLeetcode(v);
+  return norm && isValidUrl(norm) ? normalizeUrl(norm) : '';
+};
+
+/* Country-aware phone: when phoneCountry is set (the new model), validate
+ * per-country and render in international format ('+91 98765 43210'). For
+ * old resumes with no phoneCountry, fall back to the legacy 7–15 digit
+ * rule and the raw stored string so existing data renders unchanged. */
+const cleanPhoneIntl = (country, national) => {
+  if (!national) return '';
+  if (country) {
+    return isValidPhoneForCountry(country, national)
+      ? formatPhoneDisplay(country, national)
+      : '';
+  }
+  return cleanPhone(national);
+};
 
 export const normCerts = (arr = []) =>
   arr.map((c) =>
@@ -41,11 +72,14 @@ export const buildTransformed = (resume, sectionsConfig) => ({
     // P1-1: suppress invalid email/phone so the preview/PDF don't render
     // "not-an-email" / "abc123". The editor shows the inline validation error.
     email:     cleanEmail(resume.email),
-    phone:     cleanPhone(resume.phone),
+    // phoneCountry drives the per-country format/validate above; when
+    // absent (old data) cleanPhoneIntl falls back to the legacy path.
+    phone:     cleanPhoneIntl(resume.phoneCountry, resume.phone),
     location:  resume.location || '',
     linkedin:  cleanUrlField(resume.linkedin),
     github:    cleanUrlField(resume.github),
     portfolio: cleanUrlField(resume.portfolio),
+    leetcode:  cleanLeetcode(resume.leetcode),
   },
   summary:    resume.summary || '',
   experience: (resume.experience || []).map((e) => ({

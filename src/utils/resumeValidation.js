@@ -11,6 +11,8 @@
 // ResumeService). The client rules here MUST stay in sync with the server's
 // @Pattern / @Size constraints — see ResumeRequest.java.
 
+import { isValidPhoneForCountry } from './phone.js';
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_DIGITS_RE = /\d/g;
 export const URL_RE = /^https?:\/\/[^\s/]+\.[^\s]+/;
@@ -25,6 +27,51 @@ export const isValidPhone = (v) => {
 };
 
 export const isValidUrl = (v) => !v || URL_RE.test(v);
+
+/* LeetCode: accept either a full URL (https://leetcode.com/u/username) or a
+ * bare username. normalizeLeetcode() below converts the username form into the
+ * canonical full URL, so validation can rely on a single rule for the URL. */
+export const LEETCODE_URL_RE = /^https?:\/\/(www\.)?leetcode\.com\/(u\/)?[a-z0-9_-]+\/?$/i;
+export const LEETCODE_USERNAME_RE = /^[a-z0-9_-]{1,20}$/i;
+
+export const isValidLeetcode = (v) => {
+  if (!v) return true;
+  const s = String(v).trim();
+  if (!s) return true;
+  // Full URL form.
+  if (/^https?:\/\//i.test(s)) return LEETCODE_URL_RE.test(s);
+  // Bare username form.
+  if (s.includes('/')) return LEETCODE_URL_RE.test(`https://${s}`);
+  return LEETCODE_USERNAME_RE.test(s);
+};
+
+/* Normalize a LeetCode input into a consistent canonical full URL.
+ * Accepts:
+ *   • https://leetcode.com/u/username  (kept as-is, trimmed)
+ *   • https://leetcode.com/username    (rewritten to the /u/username form
+ *     LeetCode now uses for profiles, so the link always lands on the profile)
+ *   • leetcode.com/u/username          (https:// prepended)
+ *   • username                         (expanded to https://leetcode.com/u/username)
+ * Returns '' for empty input. Returns the trimmed input as-is (best-effort)
+ * if it doesn't match any known shape — validation will then flag it. */
+export const normalizeLeetcode = (v) => {
+  if (!v) return '';
+  const s = String(v).trim();
+  if (!s) return '';
+  // Already a full URL — normalise the path to /u/<username>.
+  if (/^https?:\/\//i.test(s)) {
+    const m = s.match(/^https?:\/\/(www\.)?leetcode\.com\/(?:u\/)?([a-z0-9_-]+)\/?$/i);
+    if (m) return `https://leetcode.com/u/${m[2]}`;
+    return s;
+  }
+  // Bare domain form: leetcode.com/u/username  or  leetcode.com/username
+  const m = s.match(/^(?:www\.)?leetcode\.com\/(?:u\/)?([a-z0-9_-]+)\/?$/i);
+  if (m) return `https://leetcode.com/u/${m[1]}`;
+  // Bare username.
+  if (LEETCODE_USERNAME_RE.test(s)) return `https://leetcode.com/u/${s}`;
+  // Unknown shape — keep trimmed value so validation can report it.
+  return s;
+};
 
 /** Auto-prepend https:// to a URL string if it looks like a bare domain. */
 export const normalizeUrl = (v) => {
@@ -41,6 +88,11 @@ export const validateField = (type, value) => {
   if (type === 'email' && !isValidEmail(value)) return 'Enter a valid email address.';
   if (type === 'tel'  && !isValidPhone(value)) return 'Enter a valid phone (7-15 digits, +/spaces/dashes allowed).';
   if (type === 'url'  && !isValidUrl(value))   return 'Enter a valid URL (e.g. https://example.com).';
+  // LeetCode: accept a full URL (https://leetcode.com/u/username) OR a
+  // bare username — normalizeLeetcode (called on blur in ValidatedInput)
+  // expands the username form to the canonical full URL for storage.
+  if (type === 'leetcode' && !isValidLeetcode(value))
+    return 'Enter a valid LeetCode URL or username.';
   return '';
 };
 
@@ -139,10 +191,18 @@ export const validateResume = (resume) => {
 
   // ── Contact fields ──
   if (!isValidEmail(resume.email))     errors.email = 'Enter a valid email address.';
-  if (!isValidPhone(resume.phone))     errors.phone = 'Enter a valid phone (7-15 digits, +/spaces/dashes allowed).';
+  // Phone: country-aware when phoneCountry is set (the new model), else the
+  // legacy 7–15 digit rule for old resumes that have no country stored.
+  if (resume.phoneCountry) {
+    if (!isValidPhoneForCountry(resume.phoneCountry, resume.phone))
+      errors.phone = 'Enter a valid phone number for the selected country.';
+  } else if (!isValidPhone(resume.phone)) {
+    errors.phone = 'Enter a valid phone (7-15 digits, +/spaces/dashes allowed).';
+  }
   if (!isValidUrl(resume.linkedin))    errors.linkedin = 'Enter a valid LinkedIn URL.';
   if (!isValidUrl(resume.github))      errors.github = 'Enter a valid GitHub URL.';
   if (!isValidUrl(resume.portfolio))   errors.portfolio = 'Enter a valid portfolio URL.';
+  if (!isValidLeetcode(resume.leetcode)) errors.leetcode = 'Enter a valid LeetCode profile URL or username.';
 
   // ── Experience: dates ──
   // end >= start when both are present and not 'Present'. Start is required
@@ -201,6 +261,10 @@ export const normalizeResumeUrls = (resume) => {
   next.linkedin  = resume.linkedin  ? normalizeUrl(resume.linkedin)  : resume.linkedin;
   next.github    = resume.github    ? normalizeUrl(resume.github)    : resume.github;
   next.portfolio = resume.portfolio ? normalizeUrl(resume.portfolio) : resume.portfolio;
+  // LeetCode: accept a full URL or a bare username; store a canonical
+  // https://leetcode.com/u/<username> URL so the preview, PDF, and save
+  // payload all agree (see normalizeLeetcode above).
+  next.leetcode  = resume.leetcode  ? normalizeLeetcode(resume.leetcode) : resume.leetcode;
   if (Array.isArray(resume.projects)) {
     next.projects = resume.projects.map((p) => ({
       ...p,

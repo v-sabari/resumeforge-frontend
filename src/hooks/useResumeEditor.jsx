@@ -14,6 +14,7 @@ import { MonthYearPicker } from '../components/builder/MonthYearPicker';
 import { EmploymentTypeSelect } from '../components/builder/EmploymentTypeSelect';
 import { ValidatedInput } from '../components/builder/ValidatedInput';
 import { ReorderButtons } from '../components/builder/ReorderButtons';
+import { PhoneInputField } from '../components/builder/PhoneInputField';
 
 const FieldGroup = ({ children }) => (
   <div className="rounded-xl border border-surface-200 bg-surface-50/60 p-4 space-y-3">
@@ -118,7 +119,7 @@ export function useResumeEditor(resumeId) {
     if (!r) return false;
     if (typeof r !== 'object') return false;
     const scalarNonEmpty = ['fullName','professionalTitle','email','phone','location',
-      'linkedin','github','portfolio','summary'].some((k) => {
+      'linkedin','github','portfolio','leetcode','summary'].some((k) => {
       const v = r[k];
       return typeof v === 'string' && v.trim().length > 0;
     });
@@ -218,7 +219,12 @@ export function useResumeEditor(resumeId) {
         professionalTitle: draft.professionalTitle || prev.professionalTitle,
         email:           draft.email           || prev.email,
         phone:           draft.phone           || prev.phone,
+        phoneCountry:    draft.phoneCountry    || prev.phoneCountry,
         location:        draft.location        || prev.location,
+        linkedin:        draft.linkedin        || prev.linkedin,
+        github:          draft.github          || prev.github,
+        portfolio:       draft.portfolio       || prev.portfolio,
+        leetcode:        draft.leetcode        || prev.leetcode,
         summary:         draft.summary         || prev.summary,
         skills:          Array.isArray(draft.skills) ? draft.skills : prev.skills,
         achievements:    Array.isArray(draft.achievements) ? draft.achievements : prev.achievements,
@@ -578,9 +584,15 @@ export function useResumeEditor(resumeId) {
             <ValidatedInput id={`basics-email`} label="Email" type="email"
               value={resume.email} onChange={(v) => top('email', v)}
               placeholder="priya@example.com" />
-            <ValidatedInput id={`basics-phone`} label="Phone" type="tel"
-              value={resume.phone} onChange={(v) => top('phone', v)}
-              placeholder="+91 98765 43210" />
+            {/* Country-code-aware phone input (react-phone-number-input):
+                searchable flag + dial-code dropdown, defaults to +91 India.
+                Stores phoneCountry (ISO) + phone (national) separately; the
+                preview/PDF render them as '+91 98765 43210' (see phone.js). */}
+            <PhoneInputField id={`basics-phone`} label="Phone"
+              country={resume.phoneCountry} phone={resume.phone}
+              onCountryChange={(c) => top('phoneCountry', c)}
+              onPhoneChange={(v) => top('phone', v)}
+              placeholder="98765 43210" />
             <ValidatedInput id={`basics-location`} label="Location / City" type="text"
               value={resume.location} onChange={(v) => top('location', v)}
               placeholder="Chennai, Tamil Nadu" />
@@ -593,6 +605,13 @@ export function useResumeEditor(resumeId) {
             <ValidatedInput id={`basics-portfolio`} label="Portfolio URL" type="url"
               value={resume.portfolio} onChange={(v) => top('portfolio', v)}
               placeholder="https://priyasharma.dev"
+              containerClassName="sm:col-span-2" />
+            {/* LeetCode: accepts a full URL (https://leetcode.com/u/username)
+                or just a username; normalized to the canonical URL on blur.
+                Optional — empty renders nothing in every template. */}
+            <ValidatedInput id={`basics-leetcode`} label="LeetCode URL" type="leetcode"
+              value={resume.leetcode} onChange={(v) => top('leetcode', v)}
+              placeholder="leetcode.com/u/username"
               containerClassName="sm:col-span-2" />
           </div>
         </SectionCard>

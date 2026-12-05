@@ -23,10 +23,12 @@ export function fromApiResponse(data) {
     professionalTitle: personalInfo.professionalTitle || personalInfo.title || '',
     email:    personalInfo.email    || '',
     phone:    personalInfo.phone    || '',
+    phoneCountry: personalInfo.phoneCountry || undefined,
     location: personalInfo.location || '',
     linkedin: personalInfo.linkedin || '',
     github:   personalInfo.github   || '',
     portfolio:personalInfo.portfolio|| '',
+    leetcode:personalInfo.leetcode || '',
     summary:        data.summary        ?? '',
     experience:     safeJsonParse(data.experience,     []),
     education:      safeJsonParse(data.education,      []),
@@ -77,8 +79,14 @@ export function toApiPayload(resume) {
   const s = (v) => { if (v==null) return null; if (typeof v==='string') return v; try{return JSON.stringify(v);}catch{return null;} };
   const personalInfo = {
     fullName: r.fullName||'', professionalTitle: r.professionalTitle||'',
-    email: r.email||'', phone: r.phone||'', location: r.location||'',
+    email: r.email||'', phone: r.phone||'',
+    // phoneCountry + leetcode: optional fields added for the country-code
+    // phone selector and the LeetCode link. Omitted (not '') when absent so
+    // the stored JSON stays small for older clients that don't know them.
+    phoneCountry: r.phoneCountry || undefined,
+    location: r.location||'',
     linkedin: r.linkedin||'', github: r.github||'', portfolio: r.portfolio||'',
+    leetcode: r.leetcode || undefined,
   };
   return {
     title:          computeResumeTitle(r),

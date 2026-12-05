@@ -5,6 +5,7 @@ import {
   educationTitle,
   hasCustomContent,
   labelOf,
+  ContactLink,
 } from './shared.jsx';
 
 const H = ({children}) => <h2 className="text-[9.5px] uppercase tracking-[0.2em] text-gray-500 mb-1 break-words break-after-avoid">{children}</h2>;
@@ -90,9 +91,10 @@ export const CleanTemplate = ({ data }) => {
                 {personalInfo.email&&<span className="break-all">{personalInfo.email}</span>}
                 {personalInfo.phone&&<span className="break-words">{personalInfo.phone}</span>}
                 {personalInfo.location&&<span className="break-words">{personalInfo.location}</span>}
-                {personalInfo.linkedin&&<span className="break-all">{personalInfo.linkedin}</span>}
-                {personalInfo.github&&<span className="break-all">{personalInfo.github}</span>}
-                {personalInfo.portfolio&&<span className="break-all">{personalInfo.portfolio}</span>}
+                {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="break-all" tone="light" />}
+                {personalInfo.github&&<ContactLink url={personalInfo.github} className="break-all" tone="light" />}
+                {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="light" />}
+                {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="break-all" tone="light" />}
               </div>
             </div>
           )}

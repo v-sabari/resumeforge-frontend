@@ -1,4 +1,5 @@
 import { DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE } from './resumeTypography.js';
+import { DEFAULT_PHONE_COUNTRY } from './phone.js';
 
 export const APP_NAME          = import.meta.env.VITE_APP_NAME || 'ResumeForge AI';
 // BUG-004 FIX: TOKEN_STORAGE_KEY removed — the JWT is now delivered as an
@@ -33,7 +34,13 @@ export const EXPORT_FREE_WATERMARKED = false; // free exports are NOT watermarke
 
 export const defaultResume = {
   fullName: '', professionalTitle: '', email: '', phone: '',
-  location: '', linkedin: '', github: '', portfolio: '',
+  // phoneCountry: ISO-3166 alpha-2 country code (e.g. 'IN') that selects the
+  // dial code in the editor's country dropdown and drives per-country phone
+  // validation/formatting in transformResume.js + resumeValidation.js.
+  // Defaults to 'IN' (+91). Optional — old resumes without it render their
+  // stored `phone` string verbatim (see utils/phone.js).
+  phoneCountry: DEFAULT_PHONE_COUNTRY,
+  location: '', linkedin: '', github: '', portfolio: '', leetcode: '',
   summary: '', skills: [], experience: [], projects: [],
   education: [], certifications: [], achievements: [],
   languages: [], customSections: {},

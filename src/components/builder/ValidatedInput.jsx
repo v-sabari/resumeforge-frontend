@@ -24,8 +24,11 @@ export {
   isValidPhone,
   isValidUrl,
   normalizeUrl,
+  isValidLeetcode,
+  normalizeLeetcode,
   validateField,
 } from '../../utils/resumeValidation.js';
+import { normalizeLeetcode } from '../../utils/resumeValidation.js';
 
 export const ValidatedInput = ({
   id,
@@ -53,6 +56,16 @@ export const ValidatedInput = ({
     let v = e.target.value;
     if (type === 'url') {
       const normalized = normalizeUrl(v);
+      if (normalized !== v) {
+        v = normalized;
+        onChange(v);
+      }
+    } else if (type === 'leetcode') {
+      // Normalize a bare username or domain to the canonical
+      // https://leetcode.com/u/<username> URL so the stored value (and
+      // the live preview / PDF) is always a full URL. The field still
+      // validates as 'leetcode' (accepts either form) — see above.
+      const normalized = normalizeLeetcode(v);
       if (normalized !== v) {
         v = normalized;
         onChange(v);

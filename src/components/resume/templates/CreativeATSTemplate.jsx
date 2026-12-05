@@ -5,6 +5,7 @@ import {
   educationTitle,
   hasCustomContent,
   labelOf,
+  ContactLink,
 } from './shared.jsx';
 
 const SH = ({children}) => <h2 className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-fuchsia-700 mb-2 mt-4 break-after-avoid"><span className="inline-block border-b-2 border-fuchsia-500 pb-0.5 break-words">{children}</span></h2>;
@@ -69,9 +70,10 @@ export const CreativeATSTemplate = ({ data }) => {
             {personalInfo.email&&<span className="break-all">{personalInfo.email}</span>}
             {personalInfo.phone&&<span className="break-words">{personalInfo.phone}</span>}
             {personalInfo.location&&<span className="break-words">{personalInfo.location}</span>}
-            {personalInfo.linkedin&&<span className="break-all">{personalInfo.linkedin}</span>}
-            {personalInfo.github&&<span className="break-all">{personalInfo.github}</span>}
-            {personalInfo.portfolio&&<span className="break-all">{personalInfo.portfolio}</span>}
+            {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="break-all" tone="dark" />}
+            {personalInfo.github&&<ContactLink url={personalInfo.github} className="break-all" tone="dark" />}
+            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="dark" />}
+            {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="break-all" tone="dark" />}
           </div>
         </div>
       )}
