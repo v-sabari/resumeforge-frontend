@@ -72,8 +72,8 @@ export const SleekTemplate = ({ data }) => {
             {personalInfo.location&&<span className="text-[10px] bg-gray-50 text-gray-600 rounded-full px-2.5 py-0.5 break-words">{personalInfo.location}</span>}
             {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
             {personalInfo.github&&<ContactLink url={personalInfo.github} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
-            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
             {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
+            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="text-[10px] bg-gray-50 rounded-full px-2.5 py-0.5 break-all" tone="light" />}
           </div>
         </div>
       )}

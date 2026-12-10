@@ -602,16 +602,16 @@ export function useResumeEditor(resumeId) {
             <ValidatedInput id={`basics-github`} label="GitHub URL" type="url"
               value={resume.github} onChange={(v) => top('github', v)}
               placeholder="https://github.com/priyasharma" />
-            <ValidatedInput id={`basics-portfolio`} label="Portfolio URL" type="url"
-              value={resume.portfolio} onChange={(v) => top('portfolio', v)}
-              placeholder="https://priyasharma.dev"
-              containerClassName="sm:col-span-2" />
             {/* LeetCode: accepts a full URL (https://leetcode.com/u/username)
                 or just a username; normalized to the canonical URL on blur.
                 Optional — empty renders nothing in every template. */}
             <ValidatedInput id={`basics-leetcode`} label="LeetCode URL" type="leetcode"
               value={resume.leetcode} onChange={(v) => top('leetcode', v)}
               placeholder="leetcode.com/u/username"
+              containerClassName="sm:col-span-2" />
+            <ValidatedInput id={`basics-portfolio`} label="Portfolio URL" type="url"
+              value={resume.portfolio} onChange={(v) => top('portfolio', v)}
+              placeholder="https://priyasharma.dev"
               containerClassName="sm:col-span-2" />
           </div>
         </SectionCard>

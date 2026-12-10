@@ -72,8 +72,8 @@ export const CreativeATSTemplate = ({ data }) => {
             {personalInfo.location&&<span className="break-words">{personalInfo.location}</span>}
             {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="break-all" tone="dark" />}
             {personalInfo.github&&<ContactLink url={personalInfo.github} className="break-all" tone="dark" />}
-            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="dark" />}
             {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="break-all" tone="dark" />}
+            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="dark" />}
           </div>
         </div>
       )}

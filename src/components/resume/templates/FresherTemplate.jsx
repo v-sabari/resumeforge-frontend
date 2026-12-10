@@ -68,8 +68,8 @@ export const FresherTemplate = ({ data }) => {
             {personalInfo.location&&<span className="break-words">{personalInfo.location}</span>}
             {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="break-all" tone="light" />}
             {personalInfo.github&&<ContactLink url={personalInfo.github} className="break-all" tone="light" />}
-            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="light" />}
             {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="break-all" tone="light" />}
+            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="light" />}
           </div>
         </div>
       )}

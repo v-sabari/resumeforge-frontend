@@ -550,8 +550,8 @@ const Header = ({ personalInfo }) => {
     personal.location  ? <span>{personal.location}</span> : null,
     personal.linkedin  ? <ContactLink url={personal.linkedin} tone="light" /> : null,
     personal.github    ? <ContactLink url={personal.github} tone="light" /> : null,
-    personal.portfolio ? <ContactLink url={personal.portfolio} tone="light" /> : null,
     personal.leetcode  ? <ContactLink url={personal.leetcode} tone="light" /> : null,
+    personal.portfolio ? <ContactLink url={personal.portfolio} tone="light" /> : null,
   ].filter(Boolean);
 
   const half = Math.ceil(contact.length / 2);

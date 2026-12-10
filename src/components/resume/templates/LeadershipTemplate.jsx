@@ -74,8 +74,8 @@ export const LeadershipTemplate = ({ data }) => {
                 {personalInfo.location&&<div className="break-words">{personalInfo.location}</div>}
                 {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="break-all" tone="dark" />}
                 {personalInfo.github&&<ContactLink url={personalInfo.github} className="break-all" tone="dark" />}
-                {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="dark" />}
                 {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="break-all" tone="dark" />}
+                {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="dark" />}
               </div>
             </div>
           )}
