@@ -1,4 +1,5 @@
 import { normaliseFontFamily, normaliseFontSize } from './resumeTypography.js';
+import { parsePhoneNumber } from 'libphonenumber-js';
 
 export const cn = (...classes) => classes.filter(Boolean).join(' ');
 
@@ -110,6 +111,29 @@ export const normaliseResume = (payload) => {
     ? safeParse(personalRaw, {})
     : (personalRaw && typeof personalRaw === 'object' ? personalRaw : {});
 
+  // ── One-time phone migration for old data ────────────────────────────
+  // Pre-country-selector resumes stored `phone` as a full string such as
+  // '+91 98765 43210' with NO phoneCountry. The new editor/transform expect
+  // `phone` to be the national number and `phoneCountry` the ISO code, so
+  // an un-migrated '+91 ...' would render as '+9191...' (doubled code) in
+  // the PhoneInputField. When phoneCountry is missing and the stored phone
+  // starts with '+', split it into country + national once, here on load.
+  // Phones without a leading '+' are ambiguous about country, so they are
+  // left untouched and take the legacy render-as-is path in transformResume.
+  let migratedPhoneCountry = personal.phoneCountry || payload.phoneCountry || undefined;
+  let migratedPhone = personal.phone || payload.phone || '';
+  if (!migratedPhoneCountry && migratedPhone && String(migratedPhone).trim().startsWith('+')) {
+    try {
+      const parsed = parsePhoneNumber(String(migratedPhone));
+      if (parsed && parsed.country && parsed.nationalNumber) {
+        migratedPhoneCountry = parsed.country;
+        migratedPhone = parsed.nationalNumber;
+      }
+    } catch {
+      // Not a parseable E.164 string — leave both as-is (legacy path).
+    }
+  }
+
   return {
     // Spread everything first so no field from the API is silently dropped.
     // Individual overrides below correct specific fields that need normalisation.
@@ -120,11 +144,15 @@ export const normaliseResume = (payload) => {
     professionalTitle: personal.professionalTitle || personal.title || personal.role
                        || payload.professionalTitle || '',
     email:     personal.email     || payload.email     || '',
-    phone:     personal.phone     || payload.phone     || '',
+    // Migrated phone (national number) + phoneCountry when an old '+...'
+    // phone was split on load; otherwise the stored values as-is.
+    phone:        migratedPhone,
+    phoneCountry: migratedPhoneCountry,
     location:  personal.location  || payload.location  || '',
     linkedin:  personal.linkedin  || payload.linkedin  || '',
     github:    personal.github    || payload.github    || '',
     portfolio: personal.portfolio || payload.portfolio || '',
+    leetcode:  personal.leetcode  || payload.leetcode  || '',
 
     // Array fields — safe-parse handles both string (raw API) and array (already parsed)
     skills:         safeParse(payload.skills,         []),

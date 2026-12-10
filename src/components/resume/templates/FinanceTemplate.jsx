@@ -5,6 +5,7 @@ import {
   educationTitle,
   hasCustomContent,
   labelOf,
+  ContactLink,
 } from './shared.jsx';
 
 const H = ({children}) => <h2 className="text-[11.5px] font-bold uppercase tracking-[0.18em] text-gray-900 border-b-2 border-gray-900 pb-0.5 mb-2 mt-4 break-after-avoid">{children}</h2>;
@@ -69,9 +70,10 @@ export const FinanceTemplate = ({ data }) => {
             {personalInfo.email&&<span className="break-all">{personalInfo.email}</span>}
             {personalInfo.phone&&<span className="break-words">{personalInfo.phone}</span>}
             {personalInfo.location&&<span className="break-words">{personalInfo.location}</span>}
-            {personalInfo.linkedin&&<span className="break-all">{personalInfo.linkedin}</span>}
-            {personalInfo.github&&<span className="break-all">{personalInfo.github}</span>}
-            {personalInfo.portfolio&&<span className="break-all">{personalInfo.portfolio}</span>}
+            {personalInfo.linkedin&&<ContactLink url={personalInfo.linkedin} className="break-all" tone="light" />}
+            {personalInfo.github&&<ContactLink url={personalInfo.github} className="break-all" tone="light" />}
+            {personalInfo.portfolio&&<ContactLink url={personalInfo.portfolio} className="break-all" tone="light" />}
+            {personalInfo.leetcode&&<ContactLink url={personalInfo.leetcode} className="break-all" tone="light" />}
           </div>
         </div>
       )}

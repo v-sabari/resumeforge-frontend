@@ -1,0 +1,94 @@
+/**
+ * frontend/src/styles/resumeAutoFit.css
+ * -------------------------------------
+ * Scoped CSS for the auto-fit-to-single-page feature.
+ *
+ * The hook (useAutoFit.js) writes the chosen scale to the CSS variable
+ * `--resume-auto-fit-scale` on the .resume-typography root. This file
+ * turns that variable into a `transform: scale()` on the same root,
+ * with `transform-origin: top left` so the top of the resume stays
+ * pinned to the top of the page (important: a centred origin would
+ * leave a gap above the content and the bottom would still overflow).
+ *
+ * Why transform: scale() and not zoom:
+ *   - `zoom` is non-standard in Firefox and behaves differently per
+ *     browser; `transform: scale()` is consistent everywhere.
+ *   - `transform: scale()` does NOT trigger reflow of surrounding
+ *     layout — it is a paint-only operation, which keeps the
+ *     ResizeObserver feedback loop cheap.
+ *   - The PDF render path (Playwright/Chromium) honours `transform:
+ *     scale()` identically to live preview, so export parity is exact.
+ *
+ * Why the wrapper takes the post-scale height:
+ *   - `transform: scale()` does NOT change the layout box. To stop the
+ *     page from showing scrollbars for the unscaled height, we wrap the
+ *     scaled root in a sizer element whose height equals the scaled
+ *     height. The hook sets `--resume-auto-fit-measured-px` on the
+ *     wrapper for this purpose (optional; if unset the wrapper simply
+ *     uses the scaled root's natural height via `aspect-ratio`).
+ *
+ * No global selectors are touched. Everything is scoped under
+ * `.resume-typography` (and the new `.resume-auto-fit-wrapper`), so the
+ * application's own UI is never affected.
+ */
+
+/* Default value — never set from outside this file. 1.0 means "no
+   shrinkage". The hook overrides this inline on the root element. */
+.resume-typography {
+  --resume-auto-fit-scale: 1;
+}
+
+/* The wrapper exists only to absorb the post-scale visual height so the
+   surrounding page does not show phantom scrollbars. Add this wrapper
+   around the .resume-typography root in your preview component when
+   autoFit is enabled. */
+.resume-auto-fit-wrapper {
+  position: relative;
+  overflow: hidden;
+  /* The wrapper collapses to the scaled height. We use the
+     `--resume-auto-fit-measured-px` var the hook sets (in CSS px); if
+     it is not set yet (first paint) we fall back to the natural
+     `auto` height, which is correct because at scale=1 there is no
+     transform to compensate for. */
+  height: var(--resume-auto-fit-measured-px, auto);
+}
+
+/* The actual scaling rule. `.is-auto-fit` is added by the hook only
+   when autoFit is enabled, so an OFF resume sees zero CSS impact. */
+.resume-typography.is-auto-fit {
+  transform: scale(var(--resume-auto-fit-scale, 1));
+  transform-origin: top left;
+  /* `will-change` keeps the compositor on this element so scale
+     changes don't trigger a layout thrash on the surrounding page. */
+  will-change: transform;
+}
+
+/* When the scaler hits the 8px floor and still cannot fit (the
+   `overflowed` flag from the hook is true), the wrapper stops
+   clipping and lets the browser paginate normally. This is the ONLY
+   time the single-page mode gives way to multi-page. */
+.resume-auto-fit-wrapper.is-overflowed {
+  height: auto;
+  overflow: visible;
+}
+.resume-auto-fit-wrapper.is-overflowed .resume-typography.is-auto-fit {
+  /* Pin the scale at the floor (already set by the hook) so the user
+     sees their content at the smallest allowed size, paginated. */
+  transform: scale(var(--resume-auto-fit-scale, 1));
+}
+
+/* Print path (Playwright/Chromium uses these rules too). Disable page
+   breaks inside sections while auto-fit is active so the scaler's
+   binary search sees a clean "fits one page / doesn't" signal. When
+   the wrapper is `is-overflowed`, we explicitly re-enable auto page
+   breaks so the PDF paginates normally. */
+@media print {
+  .resume-auto-fit-wrapper:not(.is-overflowed) {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .resume-auto-fit-wrapper.is-overflowed {
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+}

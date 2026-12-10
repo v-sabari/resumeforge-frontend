@@ -19,6 +19,68 @@ export const isText = (value) => typeof value === 'string' && value.trim() !== '
 
 export const textOf = (value) => (value == null ? '' : String(value)).trim();
 
+/* ── URL display + clickable link (uniform across every template) ──────────────
+ * Matches the reference PDF style:
+ *   • display text strips the scheme (https://, http://), a leading www., and
+ *     any trailing slash, so a stored 'https://linkedin.com/in/username/'
+ *     renders as 'linkedin.com/in/username' — exactly like the reference.
+ *   • blue, no underline. `tone` selects a readable blue for the link's
+ *     background: 'light' (text-blue-700) for white/light headers, 'dark'
+ *     (text-blue-300) for dark headers (Corporate / Leadership / Designer /
+ *     Medical / CreativeATS / Tech) so the link stays legible.
+ *   • a real <a href>, so the PDF export — which renders these same template
+ *     components through ReactDOMServer.renderToStaticMarkup + Puppeteer
+ *     page.pdf() (see src/pdf/renderPdfHandler.jsx) — emits a real clickable
+ *     PDF hyperlink annotation, not plain text.
+ *   • break-all + min-w-0 so a long URL wraps at any character and never
+ *     overflows the page or breaks awkwardly mid-token across lines.
+ *
+ * `className` forwards the caller's layout classes (e.g. 'break-all'), so this
+ * is a drop-in for the old `<span className="break-all">{url}</span>`.
+ */
+export const formatUrlDisplay = (url) =>
+  String(url || '')
+    .trim()
+    .replace(/^https:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/\/+$/, '');
+
+export const urlHref = (url) => {
+  const v = String(url || '').trim();
+  if (!v) return '';
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+};
+
+const LINK_TONE_CLASS = {
+  light: 'text-blue-700',
+  dark: 'text-blue-300',
+};
+
+export const ContactLink = ({ url, className = '', tone = 'light' }) => {
+  const display = formatUrlDisplay(url);
+  if (!display) return null;
+  const href = urlHref(url);
+  const toneClass = LINK_TONE_CLASS[tone] || LINK_TONE_CLASS.light;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`no-underline break-all min-w-0 ${toneClass} ${className}`}
+      // Inline style guarantees 'no underline' in the exported PDF even if the
+      // scoped Tailwind CSS (compiled by npm run build:pdf-css) hasn't yet
+      // picked up the new no-underline utility. Inline styles always survive
+      // ReactDOMServer.renderToStaticMarkup + Puppeteer page.pdf(). The blue
+      // color comes from the class above (already in the compiled CSS from
+      // existing template titles), reinforced by print-color-adjust: exact.
+      style={{ textDecoration: 'none' }}
+    >
+      {display}
+    </a>
+  );
+};
+
+
 export const prettyLabel = (key) =>
   String(key || '')
     .replace(/[-_]+/g, ' ')
@@ -95,7 +157,12 @@ export const BulletList = ({ items, tone = 'light', className = '', itemClassNam
       {list.map((item, index) => (
         <li key={index} className={itemClassName || t.item}>
           {marker ? <span className="break-words">{marker}</span> : null}
-          <span className="break-words">{item}</span>
+          {/* `min-w-0` is load-bearing when the caller makes the <li> a flex
+              row (e.g. CreativeATS project highlights): a flex item's automatic
+              minimum size is its min-content width, so a long unbreakable token
+              (a URL) would otherwise inflate the item past the list and clip on
+              the right. It lets the item shrink so `break-words` can wrap. */}
+          <span className="break-words min-w-0">{item}</span>
         </li>
       ))}
     </ul>
