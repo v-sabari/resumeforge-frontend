@@ -1,0 +1,367 @@
+/* ── Google Fonts fallback — MUST be first before @tailwind ──────── */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ──────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-surface-50 text-ink-700 font-sans;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-semibold text-ink-950 tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-brand-100 text-brand-900;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+  }
+
+  input, textarea, select {
+    @apply font-sans;
+  }
+}
+
+/* ── Component layer ───────────────────────────────────────────── */
+@layer components {
+
+  /* Cards */
+  .card {
+    @apply bg-white rounded-2xl border border-surface-200 shadow-card;
+  }
+  .card-hover {
+    @apply card transition-all duration-200 hover:shadow-lift hover:-translate-y-0.5 cursor-pointer;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+           transition-all duration-150 disabled:pointer-events-none disabled:opacity-50
+           focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm;
+  }
+  .btn-secondary {
+    @apply btn bg-surface-100 text-ink-700 border border-surface-200 hover:bg-surface-200 hover:border-surface-300;
+  }
+  .btn-ghost {
+    @apply btn text-ink-500 hover:bg-surface-100 hover:text-ink-950;
+  }
+  .btn-danger {
+    @apply btn bg-danger-50 text-danger-600 border border-danger-600/20 hover:bg-danger-600 hover:text-white;
+  }
+  .btn-lg {
+    @apply px-6 py-3 text-base rounded-xl;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs rounded-lg;
+  }
+
+  /* Form inputs */
+  .input {
+    @apply block w-full rounded-xl border border-surface-200 bg-white px-3.5 py-2.5
+           text-sm text-ink-950 placeholder:text-ink-300
+           transition-colors duration-150
+           focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+  }
+  .input-error {
+    @apply border-danger-600 focus:ring-danger-600/20;
+  }
+  .label {
+    @apply block mb-1.5 text-xs font-semibold text-ink-500 uppercase tracking-wide;
+  }
+
+  /* Typography helpers */
+  .kicker {
+    @apply text-xs font-bold uppercase tracking-widest text-brand-600;
+  }
+  .panel-title {
+    @apply text-base font-semibold text-ink-950;
+  }
+  .section-title {
+    @apply text-2xl font-display font-semibold text-ink-950 tracking-tight;
+  }
+  .hero-title {
+    @apply text-4xl sm:text-5xl lg:text-6xl font-display font-semibold text-ink-950 tracking-tight leading-[1.08];
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .badge-brand   { @apply badge bg-brand-50 text-brand-700 border border-brand-200/60; }
+  .badge-success { @apply badge bg-success-50 text-success-600 border border-success-600/20; }
+  .badge-warning { @apply badge bg-warning-50 text-warning-600 border border-warning-600/20; }
+  .badge-danger  { @apply badge bg-danger-50 text-danger-600 border border-danger-600/20; }
+  .badge-neutral { @apply badge bg-surface-100 text-ink-500 border border-surface-200; }
+
+  /* Divider */
+  .divider {
+    @apply border-t border-surface-200;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    @apply absolute z-50 rounded-lg bg-ink-950 px-2.5 py-1 text-xs font-medium text-white shadow-lg;
+  }
+
+  /* Premium badge */
+  .premium-badge {
+    @apply inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-400
+           px-2.5 py-0.5 text-xs font-bold text-white shadow-sm;
+  }
+
+  /* Page header */
+  .page-header {
+    @apply mb-6 pb-5 border-b border-surface-200;
+  }
+
+  /* Stat card */
+  .stat-card {
+    @apply card p-5;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent;
+  }
+
+  /* Section card for builder */
+  .section-card {
+    @apply card p-5;
+  }
+
+  /* Alert variants */
+  .alert { @apply rounded-xl border px-4 py-3 text-sm; }
+  .alert-info    { @apply alert bg-brand-50 border-brand-200/60 text-brand-800; }
+  .alert-success { @apply alert bg-success-50 border-success-600/20 text-success-600; }
+  .alert-warning { @apply alert bg-warning-50 border-warning-600/20 text-warning-600; }
+  .alert-error   { @apply alert bg-danger-50 border-danger-600/20 text-danger-600; }
+
+  /* Skeleton loader */
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-surface-200;
+  }
+}
+
+/* ── Orbital Blink loader ──────────────────────────────────────── */
+.orbital-blink {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.orbital-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(125, 196, 248, 0.15);
+}
+
+.orbital-halo {
+  position: absolute;
+  border-radius: 9999px;
+  animation: orbital-halo-pulse 2.8s ease-in-out infinite;
+}
+
+.orbital-dot {
+  position: absolute;
+  border-radius: 9999px;
+  background: #7cc4f8;
+  box-shadow: 0 0 6px 1px rgba(124, 196, 248, 0.55);
+  animation: orbital-dot-seq 1.4s ease-in-out infinite;
+}
+
+.orbital-core {
+  position: absolute;
+  border-radius: 9999px;
+  background: #7cc4f8;
+  box-shadow: 0 0 8px 2px rgba(124, 196, 248, 0.5);
+  animation: orbital-core-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes orbital-dot-seq {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.6);
+    box-shadow: 0 0 2px 0px rgba(124, 196, 248, 0.2);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 10px 3px rgba(124, 196, 248, 0.7);
+  }
+}
+
+@keyframes orbital-core-pulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+    box-shadow: 0 0 4px 1px rgba(124, 196, 248, 0.25);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 14px 4px rgba(124, 196, 248, 0.6);
+  }
+}
+
+@keyframes orbital-halo-pulse {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ── Custom scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: #cbd5e1; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── Inactivity warning overlay ─────────────────────────────────  */
+.inactivity-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(10, 15, 28, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Google Sign-In button ─────────────────────────────────────── */
+.google-signin {
+  width: 100%;
+  /* CLS FIX: reserve exactly the height GSI will render (44px for size=large)
+     in EVERY load state. This box is exactly 44px tall whether the pre-load
+     placeholder or the post-load iframe is showing, so nothing below it can
+     ever move. A FIXED height (not min-height) + overflow:hidden also clamps
+     any transient churn while GSI mounts its iframe, so no frame can inflate
+     the box even mid-race. */
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+}
+/* GSI renders its iframe into .google-signin__target, which must stay empty.
+   The placeholder is a React-owned SIBLING, never a child of the target —
+   mounting React children into a GSI-owned node makes React lose track of
+   its DOM (NotFoundError: removeChild). */
+.google-signin__target {
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.google-signin__placeholder {
+  /* CLS FIX: overlay the reserved 44px target instead of stacking above it.
+     Before, the placeholder (≈42px) PLUS the empty target (44px) made the
+     block ≈86px until GSI inserted its iframe, then it collapsed to 44px —
+     a ~42px jump for the card/footer below (worst on slow networks). Absolute
+     positioning keeps the text visible without adding flow height. */
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0.75rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-ink-400, #7c8698);
+}
+/* While an auth request is in flight the button is dimmed and made
+   unclickable — `pointer-events` on a parent also blocks the child
+   iframe from receiving clicks in Chromium and Firefox. */
+.google-signin--disabled { pointer-events: none; opacity: 0.6; }
+
+/* ── Auth pages on short viewports ────────────────────────────────  */
+/* The login/register pages already fit desktop laptops at 100% zoom and
+   phones >= ~700px tall (normal utilities only). On shorter viewports the
+   `max-height` rules below compress paddings/gaps so the card fits without
+   scrolling. Scoped via .auth-page so nothing else is affected. */
+@media (max-height: 700px) {
+  .auth-page { padding: 0.5rem 1rem; }
+  .auth-page .mb-4 { margin-bottom: 0.75rem; }
+  .auth-page .card { padding: 0.75rem; }
+  .auth-page .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+  .auth-page .my-2\.5 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
+  .auth-page .mt-2 { margin-top: 0.375rem; }
+  .auth-page .mt-3 { margin-top: 0.5rem; }
+}
+
+/* ── Resume-only typography (font family) ──────────────────────────────────
+   SCOPE: `.resume-typography` is rendered ONLY around a resume template — by
+   components/builder/ResumePreview.jsx in the editor and by
+   src/pdf/renderPdfHandler.jsx for exports. Nothing in the application shell
+   is ever inside it, so these rules can never restyle the app UI itself.
+
+   The templates set their own font-family inline on `.resume-template`, and
+   some children carry Tailwind `font-sans`/`font-serif` utilities. `!important`
+   on both the root and every descendant is therefore required to make the
+   user's explicit choice actually win. `template` (the default) has no rule,
+   so each template keeps its designed typeface exactly as before.
+
+   Font SIZE is not handled here — it is a scoped `zoom` wrapper applied
+   inline (see utils/resumeTypography.js) so every absolute text-[Npx] size
+   scales uniformly, including padding and rules. */
+.resume-typography .resume-template {
+  /* The zoom wrapper compensates its width; a template's own max-width would
+     fight that compensation, so neutralise it inside the wrapper only. */
+  max-width: none !important;
+}
+
+.resume-typography[data-font-family="times"] .resume-template,
+.resume-typography[data-font-family="times"] .resume-template * {
+  font-family: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', 'Inter', serif !important;
+}
+
+.resume-typography[data-font-family="georgia"] .resume-template,
+.resume-typography[data-font-family="georgia"] .resume-template * {
+  font-family: Georgia, 'Times New Roman', 'Liberation Serif', 'Inter', serif !important;
+}
+
+.resume-typography[data-font-family="garamond"] .resume-template,
+.resume-typography[data-font-family="garamond"] .resume-template * {
+  font-family: Garamond, 'EB Garamond', 'Apple Garamond', 'Times New Roman', 'Inter', serif !important;
+}
+
+.resume-typography[data-font-family="arial"] .resume-template,
+.resume-typography[data-font-family="arial"] .resume-template * {
+  font-family: Arial, Helvetica, 'Liberation Sans', 'Inter', sans-serif !important;
+}
+
+.resume-typography[data-font-family="helvetica"] .resume-template,
+.resume-typography[data-font-family="helvetica"] .resume-template * {
+  font-family: Helvetica, 'Helvetica Neue', Arial, 'Liberation Sans', 'Inter', sans-serif !important;
+}
+
+.resume-typography[data-font-family="calibri"] .resume-template,
+.resume-typography[data-font-family="calibri"] .resume-template * {
+  font-family: Calibri, Carlito, 'Segoe UI', 'Liberation Sans', 'Inter', sans-serif !important;
+}
+
+.resume-typography[data-font-family="cambria"] .resume-template,
+.resume-typography[data-font-family="cambria"] .resume-template * {
+  font-family: Cambria, Caladea, 'Liberation Serif', Georgia, 'Inter', serif !important;
+}
+
+.resume-typography[data-font-family="courier"] .resume-template,
+.resume-typography[data-font-family="courier"] .resume-template * {
+  font-family: 'Courier New', Courier, 'Liberation Mono', 'Inter', monospace !important;
+}
